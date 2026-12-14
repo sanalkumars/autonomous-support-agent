@@ -1,0 +1,1 @@
+SELECT 'Autonomous Support Agent database initialized';
