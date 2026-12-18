@@ -125,3 +125,7 @@ flowchart TD
     O --> N
     N --> P[Save response and audit trail]
     P --> Q[Show response in support dashboard]
+
+
+    ## Running app by
+     uv run uvicorn app.main:app --reload

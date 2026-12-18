@@ -1,5 +1,10 @@
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database.session import get_db
+
 
 app = FastAPI(
     title="Autonomous Customer Support Agent",
@@ -19,4 +24,14 @@ async def root():
 async def health_check():
     return {
         "status": "healthy"
+    }
+
+
+@app.get("/health/db")
+async def database_health(db: AsyncSession = Depends(get_db)):
+    await db.execute(text("SELECT 1"))
+
+    return {
+        "status": "healthy",
+        "database": "connected"
     }
