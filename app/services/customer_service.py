@@ -5,7 +5,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.customer import Customer
-from app.schemas.customers import CustomerCreate
+from app.schemas.customers import CustomerCreate , CustomerUpdate
+from sqlalchemy.exc import IntegrityError
+
 
 
 async def create_customer(
@@ -76,3 +78,67 @@ async def get_customers(
     )
 
     return list(result.scalars().all())
+
+
+async def update_customer(
+    db: AsyncSession,
+    customer_id: UUID,
+    customer_data: CustomerUpdate,
+) -> Customer | None:
+
+    customer = await get_customer(db, customer_id)
+
+    if customer is None:
+        return None
+
+    update_data = customer_data.model_dump(exclude_unset=True)
+
+    if not update_data:
+        raise ValueError("At least one field must be provided")
+
+    if "name" in update_data and update_data["name"] is None:
+        raise ValueError("Name cannot be null")
+
+    if "email" in update_data and update_data["email"] is None:
+        raise ValueError("Email cannot be null")
+
+    for field, value in update_data.items():
+        if field == "email":
+            value = str(value)
+
+        setattr(customer, field, value)
+
+    try:
+        await db.commit()
+        await db.refresh(customer)
+
+    except IntegrityError as exc:
+        await db.rollback()
+        raise ValueError("A customer with this email already exists") from exc
+
+    except Exception:
+        await db.rollback()
+        raise
+
+    return customer
+
+
+async def delete_customer(
+    db: AsyncSession,
+    customer_id: UUID,
+) -> bool:
+
+    customer = await get_customer(db, customer_id)
+
+    if customer is None:
+        return False
+
+    try:
+        await db.delete(customer)
+        await db.commit()
+
+    except Exception:
+        await db.rollback()
+        raise
+
+    return True
