@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 
 from sqlalchemy import DateTime, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column,relationship
 from sqlalchemy import Uuid
 
 from app.database.base import Base
@@ -47,3 +47,5 @@ class Customer(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+    tickets = relationship("Ticket", back_populates="customer", cascade="save-update, merge", )
