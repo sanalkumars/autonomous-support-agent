@@ -4,6 +4,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database.session import get_db
+from app.api.v1 import api_router
 
 
 app = FastAPI(
@@ -11,6 +12,8 @@ app = FastAPI(
     description="AI-powered customer support automation platform",
     version="1.0.0",
 )
+
+app.include_router(api_router, prefix="/api/v1")
 
 
 @app.get("/")
